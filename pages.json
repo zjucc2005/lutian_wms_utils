@@ -87,6 +87,11 @@
         { "path": "pages/operation/inv/logs",              "style": { "navigationBarTitleText": "库存变更日志" } },
         { "path": "pages/operation/inv/check",             "style": { "navigationBarTitleText": "库存盘点" } },
         { "path": "pages/operation/inv/search",            "style": { "navigationBarTitleText": "库存查询" } },
+        // 容器
+        { "path": "pages/operation/container/index",       "style": { "navigationBarTitleText": "容器库存管理" } },
+        { "path": "pages/operation/container/transfer",    "style": { "navigationBarTitleText": "容器库存管理 - 库存转移" } },
+        { "path": "pages/operation/container/inventory",   "style": { "navigationBarTitleText": "容器库存管理 - 库存" } },
+        { "path": "pages/operation/container/log",         "style": { "navigationBarTitleText": "容器库存管理 - 日志" } },
         // 我的
         { "path": "pages/my/index",       "style": { "navigationBarTitleText": "我"} },
         { "path": "pages/my/reset_password", "style": { "navigationBarTitleText": "重置密码"} },
@@ -94,6 +99,7 @@
         { "path": "pages/my/preview_pdf", "style": { "navigationBarTitleText": "预览PDF", "navigationStyle": "custom" } },
         { "path": "pages/my/release_note", "style": { "navigationBarTitleText": "历次更新说明" } },
         { "path": "pages/my/settings",    "style": { "navigationBarTitleText": "设置" } },
+        { "path": "pages/my/bluetooth_printer", "style": { "navigationBarTitleText": "配置蓝牙打印机" } },
         { "path": "pages/my/utils/index", "style": { "navigationBarTitleText": "脚本工具" } },
         { "path": "pages/my/utils/gen_qrcode", "style": { "navigationBarTitleText": "util: 生成二维码" } },
         { "path": "pages/my/utils/bom_level_transfer", "style": { "navigationBarTitleText": "script: BOM批量模版转化层级号" } },

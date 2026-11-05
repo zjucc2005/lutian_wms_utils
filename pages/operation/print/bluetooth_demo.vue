@@ -1,5 +1,5 @@
 <template>
-    <uni-section title="标签信息" type="square">
+    <uni-section title="标签信息" type="square" @click="debug">
         <view class="container">
             <uni-forms ref="form" :model="form" labelWidth="70px">
                 <uni-forms-item label="物料编码" name="no">
@@ -27,6 +27,7 @@
     
     <uni-section title="调试" type="square">
         <uni-list>
+            <uni-list-item title="test" @click="test()" clickable show-arrow />
             <uni-list-item title="openBluetoothAdapter" @click="openBluetoothAdapter()" clickable show-arrow />
             <uni-list-item title="getBluetoothAdapterState" @click="getBluetoothAdapterState()" clickable show-arrow />
             <uni-list-item title="startBluetoothDevicesDiscovery" @click="startBluetoothDevicesDiscovery()" clickable show-arrow />
@@ -35,9 +36,11 @@
 </template>
 
 <script>
+    import store from '@/store'
     // #ifdef H5
     import { gen_pdf_material_label } from '@/gen_pdf'
     // #endif
+    import { getBluetoothDevices } from '@/utils/bluetooth'
     export default {
         data() {
             return {
@@ -53,9 +56,27 @@
             }
         },
         mounted() {
-            console.log('>>> this', this.platform)
+            // this.test()
+            console.log('>>> this', this)
         },
         methods: {
+            debug() {
+                this.$logger.info('>>> this.$data', this.$data)
+                this.$logger.info('>>> this.$store', this.$store)
+            },
+            test() {
+                // this.bluetooth_devices = []
+                // openBluetoothAdapter()
+                //     .then(res => { startBluetoothDevicesDiscovery() })
+                //     .then(res => { onBluetoothDeviceFound() })
+                //     .then(res => { 
+                //         console.log('???debug', res)
+                //         for (let device of res.devices) {
+                //             this.bluetooth_devices.push(device)
+                //         }
+                //     })
+                getBluetoothDevices()
+            },
             // 1. 打开蓝牙适配器
             openBluetoothAdapter() {
                 uni.openBluetoothAdapter({
@@ -67,7 +88,7 @@
                         console.log('openBluetoothAdapter fail', err)
                         uni.showModal({
                             title: '提示',
-                            content: '初始化蓝牙失败，请打开本机蓝牙'
+                            content: `初始化蓝牙失败，请打开本机蓝牙\nErrMsg: ${err.errMsg}\nCode: ${err.code}`
                         })
                     }
                 })

@@ -11,6 +11,19 @@ class Inv {
     }
     
     /**
+     * 批量保存
+     * @param invs:Array[Inv]
+     * @return {Hash} Promise
+     */
+    static async batch_save(invs=[]) {
+        const data = {
+            model: invs,
+            ValidateRepeatJson: true
+        }
+        return K3CloudApi.batch_save('PAEZ_C_INV', data)
+    }
+    
+    /**
      * 批量删除
      * @param ids:Array[Integer]
      * @return {Hash} Promise

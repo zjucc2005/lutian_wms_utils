@@ -21,6 +21,7 @@ class Enum {
             { text: '铝制零件区', value: '3LM-LZ' },
             { text: '面板零件区', value: '3LM-MB' },
             { text: '喷塑零件区', value: '3LM-PS' },
+            { text: '通用零件区', value: '3LM-TY' },
         ],
         // 3-半成品库
         3539741: [
@@ -30,6 +31,7 @@ class Enum {
             { text: '电机半成品区', value: '3WIP-DJ' },
             { text: '喷塑半成品区', value: '3WIP-PS' },
             { text: '喷漆半成品区', value: '3WIP-PQ' },
+            { text: '丝印半成品区', value: '3WIP-SY' },
             { text: '汽油动力半成品区', value: '3WIP-QD' },
             { text: '柴油动力半成品区', value: '3WIP-CD' },
         ],

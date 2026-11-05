@@ -329,7 +329,7 @@
             async load_data() {
                 uni.showLoading({ title: 'Loading' })
                 await this.load_invs()
-                if (!store.state.cur_area?.value) {
+                if (store.state.cur_stock?.FName == '绿田国内销售-台州主仓&国内线下渠道仓') {
                     await this.load_stk_invs() // 不分库区的仓库，加载金蝶即时库存
                 }
                 this.data_time = Date.now()

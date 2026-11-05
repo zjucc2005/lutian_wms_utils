@@ -57,12 +57,15 @@ const store = createStore({
             green: 'linear-gradient(90deg, #4cd964, #42b983)',
             yellow: 'linear-gradient(90deg, #FFCD1E, #FF8A18)',
             red: 'linear-gradient(90deg, #FE6035, #EF1224)',
-            grey: 'linear-gradient(90deg, #AAA, #606266)'
+            grey: 'linear-gradient(90deg, #AAA, #606266)',
+            light_grey: 'linear-gradient(90deg, #efefef, #dedede)'
         },
         drawer_width: 320,         // drawer 全局宽度，根据窗口尺寸计算
         android_intent_action: 'android.intent.ACTION_DECODE_DATA', // android广播动作
         android_intent_string_label: 'barcode_string',              // android广播字符串数据标签
         android_intent_byte_label: 'barcode',                       // android广播字节数据标签
+        bluetooth_devices: [], // 蓝牙设备列表
+        bluetooth_printer: {}, // 已连接的蓝牙打印机
     },
     mutations: {
         api_conn(state, conn_info, duration) {
@@ -193,6 +196,19 @@ const store = createStore({
                 }
             }
 
+        },
+        // 更新蓝牙设备列表
+        init_bluetooth_devices(state) {
+            state.bluetooth_devices = []
+        },
+        add_bluetooth_devices(state, devices) {
+            for (let device of devices) {
+                if (!device.name) continue
+                if (!state.bluetooth_devices.some(x => x.deviceId == device.deviceId)) state.bluetooth_devices.push(device)
+            }
+        },
+        set_bluetooth_printer(state, device) {
+            state.bluetooth_printer = device
         }
     },
     getters: {

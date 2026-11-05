@@ -11,6 +11,7 @@ import BdDepartment from './bd_department'
 import BdEmpInfo from './bd_empinfo'
 import BdMaterial from './bd_material'
 import BdOperator from './bd_operator'
+import BdSupplier from './bd_supplier'
 import EngBom from './eng_bom'
 import Inv from './inv'
 import InvLog from './inv_log'
@@ -47,6 +48,7 @@ export {
     BdEmpInfo,
     BdMaterial,
     BdOperator,
+    BdSupplier,
     EngBom,
     Inv,
     InvLog,

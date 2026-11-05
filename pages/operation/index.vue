@@ -123,6 +123,10 @@
                     //     name: '库位报警', permission: ['wh_staff'], icon_path: '/static/icon/nav_stock_warn.png',
                     //     action: () => { link_to('/pages/operation/manage/locs') }
                     // },
+                    // {
+                    //     name: '容器库存管理', permission: ['nrj_admin'], icon_path: '/static/icon/nav_box_open.png',
+                    //     action: () => { link_to('/pages/operation/container/index') }
+                    // },
                     {
                         name: '物料查询', permission: ['all'], icon_path: '/static/icon/nav_layer.png',
                         action: () => { link_to('/pages/operation/material/index') }
