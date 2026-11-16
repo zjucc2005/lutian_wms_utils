@@ -2,6 +2,8 @@
  * 封装蓝牙设备连接和管理
  */
 import store from '@/store'
+import { sleep } from '@/utils'
+import { encodeGBK } from '@/utils/encode'
 
 const CodeText = {
     0: '正常',
@@ -90,8 +92,9 @@ const createBLEConnection = async (device) => {
         deviceId: device.deviceId,
         timeout: 10000,
         success: res => {
-            console.log('>>> 创建BLE连接成功')
-            store.commit('set_bluetooth_printer', device)
+            console.log('>>> 创建BLE连接成功', res)
+            store.commit('set_bluetooth_device', device)
+            uni.showToast({ title: 'BLE连接成功' })
             Promise.resolve({ errMsg: res.errMsg })
         },
         fail: err => {
@@ -105,52 +108,132 @@ const createBLEConnection = async (device) => {
     })
 }
 
-const closeBLEConnection = (device) => {
-    return new Promise((resolve, reject) => {
-        uni.closeBLEConnection({
-            deviceId: device.deviceId,
-            success: res => {
-                console.log('>>> 断开BLE连接成功')
-            },
-            fail: err => {
-                uni.showModal({
-                    title: '提示',
-                    content: `断开BLE连接失败\n${CodeText[err.code]}\ncode: ${err.code}`
-                })
-                console.log(`>>> 断开BLE连接失败\n${CodeText[err.code]}\ncode: ${err.code}`)
-                reject({ errMsg: err.errMsg, code: err.code })
-            }
-        })
+// 断开BLE连接
+const closeBLEConnection = async (device) => {
+    uni.closeBLEConnection({
+        deviceId: device.deviceId,
+        success: res => {
+            console.log('>>> 断开BLE连接成功')
+            Promise.resolve({ errMsg: res.errMsg })
+        },
+        fail: err => {
+            console.log(`>>> 断开BLE连接失败\n${CodeText[err.code]}\ncode: ${err.code}`)
+            Promise.resolve()
+        }
     })
 }
-
 
 // 获取蓝牙设备列表，打开选择界面
 const getBluetoothDevices = async () => {
-    openBluetoothAdapter()
-    .then(res => startBluetoothDevicesDiscovery())
-    .then(res => {
-        store.commit('init_bluetooth_devices')
-        uni.onBluetoothDeviceFound((devices) => {
-            console.log('>>> 搜寻到新的蓝牙设备', devices)
-            store.commit('add_bluetooth_devices', devices.devices)
-            // console.log(ab2hex(devices[0].advertisData))
-        })
+    await openBluetoothAdapter()
+    await startBluetoothDevicesDiscovery()
+    store.commit('init_bluetooth_devices')
+    uni.onBluetoothDeviceFound((devices) => {
+        console.log('>>> 搜寻到新的蓝牙设备', devices)
+        store.commit('add_bluetooth_devices', devices.devices)
     })
+    // openBluetoothAdapter()
+    // .then(res => startBluetoothDevicesDiscovery())
+    // .then(res => {
+    //     store.commit('init_bluetooth_devices')
+    //     uni.onBluetoothDeviceFound((devices) => {
+    //         console.log('>>> 搜寻到新的蓝牙设备', devices)
+    //         store.commit('add_bluetooth_devices', devices.devices)
+    //     })
+    // })
 }
 
-const connectBluetoothPrinter = async (device) => {
+// 连接蓝牙设备
+const connectBluetoothDevice = async (device) => {
     // 如果存在历史连接，先断开，否则可能会导致同一设备存在多个连接实例
-    if (store.state.bluetooth_printer.deviceId) {
-        await closeBLEConnection(store.state.bluetooth_printer)
+    if (store.state.bluetooth_device.deviceId) {
+        await closeBLEConnection(store.state.bluetooth_device)
     }
     // 建立BLE连接
     await createBLEConnection(device)
-    // 停止搜寻蓝牙设备
-    stopBluetoothDevicesDiscovery()
+    // 获取BLE设备服务和特征值 
+    // await getBLEDeviceServices()
+}
+
+const getBLEDeviceServices = async () => {
+    uni.getBLEDeviceServices({
+        deviceId: store.state.bluetooth_device.deviceId,
+        success: res => {
+            console.log('>>> getBLEDeviceServices succ:', res)
+            const service = res.services.find(svc => svc.uuid.toUpperCase().startsWith('0000FF10')); // 常见打印服务UUID
+            if (service) {
+                getBLEDeviceCharacteristics(store.state.bluetooth_device.deviceId, service.uuid); // 获取特征值
+            } else {
+                uni.showModal({
+                    title: '提示',
+                    content: 'getBLEDeviceServices fail: service not found'
+                })
+                Promise.reject()
+            }
+        }
+    })
+}
+
+const getBLEDeviceCharacteristics = async (deviceId, serviceId) => {
+    uni.getBLEDeviceCharacteristics({
+        deviceId,
+        serviceId,
+        success: res => {
+            const characteristic = res.characteristics.find(char => char.properties.write); // 查找支持写入的特征
+            if (characteristic) {
+                let info = { deviceId, serviceId, characteristicId: characteristic.uuid }
+                console.log('>>> getBLEDeviceCharacteristics succ:', info)
+                store.commit('set_ble_device_info', info)
+                Promise.resolve(info)
+            } else {
+                uni.showModal({
+                    title: '提示',
+                    content: 'getBLEDeviceCharacteristics fail: characteristic not found'
+                })
+                Promise.reject()
+            }
+        }
+    })
+}
+
+const printBLE = async (bytes) => {
+    // 如果传字符串，则转成字节
+    if (typeof bytes === 'string') {
+        bytes = encodeGBK(bytes)
+    }
+    // 获取BLE设备服务和特征值
+    await getBLEDeviceServices()
+    await sleep(200)
+    // 分包发送，MTU = 20
+    let i = 0
+    while (i < bytes.length) {
+        let array_buffer = bytes.slice(i, i + 20)
+        await writeBLECharacteristicValue(array_buffer)
+        await sleep(100)
+        i += 20
+    }
+}
+
+const writeBLECharacteristicValue = async (array_buffer) => {
+    uni.writeBLECharacteristicValue({
+        deviceId: store.state.ble_device_info.deviceId,
+        serviceId: store.state.ble_device_info.serviceId,
+        characteristicId: store.state.ble_device_info.characteristicId,
+        value: array_buffer,
+        success: res => {
+            // console.log('writeBLE succ:', array_buffer);
+            Promise.resolve(res)
+        },
+        fail: err => {
+            console.error('writeBLE fail:', err);
+            Promise.reject(err)
+        }
+    })
 }
 
 export {
     getBluetoothDevices,
-    connectBluetoothPrinter
+    connectBluetoothDevice,
+    stopBluetoothDevicesDiscovery,
+    printBLE
 }

@@ -27,10 +27,9 @@
     
     <uni-section title="调试" type="square">
         <uni-list>
-            <uni-list-item title="test" @click="test()" clickable show-arrow />
-            <uni-list-item title="openBluetoothAdapter" @click="openBluetoothAdapter()" clickable show-arrow />
-            <uni-list-item title="getBluetoothAdapterState" @click="getBluetoothAdapterState()" clickable show-arrow />
-            <uni-list-item title="startBluetoothDevicesDiscovery" @click="startBluetoothDevicesDiscovery()" clickable show-arrow />
+            <uni-list-item title="printBLE" @click="printBLE()" clickable show-arrow />
+            <uni-list-item title="getBLEDeviceServices" @click="getBLEDeviceServices()" clickable show-arrow />
+            <uni-list-item title="writeBLECharacteristicValue" @click="writeBLECharacteristicValue()" clickable show-arrow />
         </uni-list>
     </uni-section>
 </template>
@@ -40,7 +39,9 @@
     // #ifdef H5
     import { gen_pdf_material_label } from '@/gen_pdf'
     // #endif
-    import { getBluetoothDevices } from '@/utils/bluetooth'
+    import { printBLE } from '@/utils/bluetooth'
+    import { sleep } from '@/utils'
+    import { encodeGBK, decodeGBK } from '@/utils/encode'
     export default {
         data() {
             return {
@@ -51,122 +52,153 @@
                     inbound_time: '2025-10-15',
                     supplier: '温州标二'
                 },
-                bluetooth_devices: []
+                bluetooth_devices: [],
+                deviceId: '',
+                serviceId: '',
+                characteristicId: ''
                 // canvas_id: 'qrcode'
             }
         },
         mounted() {
             // this.test()
             console.log('>>> this', this)
+            // let res = encodeGBK('hello world')
+            // console.log(">>> encode", res)
+            // console.log('>>> decode', decodeGBK(res))
         },
         methods: {
             debug() {
                 this.$logger.info('>>> this.$data', this.$data)
                 this.$logger.info('>>> this.$store', this.$store)
             },
-            test() {
-                // this.bluetooth_devices = []
-                // openBluetoothAdapter()
-                //     .then(res => { startBluetoothDevicesDiscovery() })
-                //     .then(res => { onBluetoothDeviceFound() })
-                //     .then(res => { 
-                //         console.log('???debug', res)
-                //         for (let device of res.devices) {
-                //             this.bluetooth_devices.push(device)
-                //         }
-                //     })
-                getBluetoothDevices()
+            async getBLEDeviceServices() {
+                let res = await getBLEDeviceServices()
+                console.log('>>> debug res:', res)
             },
-            // 1. 打开蓝牙适配器
-            openBluetoothAdapter() {
-                uni.openBluetoothAdapter({
-                    success: res => {
-                        console.log('openBluetoothAdapter succ', res)
-                        // this.getBluetoothAdapterState()
+            // getBLEDeviceCharacteristics(deviceId, serviceId) {
+            //     uni.getBLEDeviceCharacteristics({
+            //         deviceId,
+            //         serviceId,
+            //         success: (res) => {
+            //             console.log('>>> getBLEDeviceCharacteristics', res)
+            //             const characteristic = res.characteristics.find(char => char.properties.write); // 查找支持写入的特征
+            //             if (characteristic) {
+            //                 console.log('>>>', deviceId, serviceId, characteristic)
+            //                 this.deviceId = deviceId
+            //                 this.serviceId = serviceId
+            //                 this.characteristicId = characteristic.uuid
+            //             }
+                      
+            //           // if (characteristic) {
+            //           //   this.deviceId = deviceId;
+            //           //   this.serviceId = serviceId;
+            //           //   this.characteristicId = characteristic.uuid;
+            //           //   console.log('找到可写入特征:', characteristic.uuid);
+            //           // }
+            //         }
+            //     })
+            // },
+            writeBLECharacteristicValue1() {
+                let command = str2bytes('hello world'); // 基础文本
+                // 添加 ESC/POS 指令示例：初始化、换行、切纸
+                const init = new Uint8Array([0x1B, 0x40]); // 初始化打印机
+                const alignCenter = new Uint8Array([0x1B, 0x61, 0x01]); // 居中对齐
+                const alignLeft = new Uint8Array([0x1B, 0x61, 0x00]); // 左对齐
+                const lineFeed = new Uint8Array([0x0A]); // 换行, 走纸
+                const setQrModel = new Uint8Array([0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00]); //设置QR Code模型 2
+                const setQrSize = new Uint8Array([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, 0x06]); // 设置QR模块大小（6点/模块）
+                const saveQrData = new Uint8Array([0x1D, 0x28, 0x6B, 0x0E, 0x00, 0x31, 0x50, 0x30]); // 存储 QR 数据
+                const printQr = new Uint8Array([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30]); // 打印QR
+                const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x10]); // 切纸指令
+                const fullCommand = new Uint8Array([
+                    ...init,
+                    // ...alignLeft,
+                    ...str2bytes('hello world'),
+                    // ...lineFeed,
+                    // ...lineFeed,
+                    // ...setQrModel,
+                    // ...setQrSize,
+                    // ...saveQrData,
+                    // ...str2bytes('hello world'),
+                    // ...alignCenter,
+                    // ...printQr,
+                    ...lineFeed,
+                    ...cutPaper
+                ]);
+                uni.writeBLECharacteristicValue({
+                    deviceId: this.deviceId,
+                    serviceId: this.serviceId,
+                    characteristicId: this.characteristicId,
+                    // value: fullCommand.buffer,
+                    value: this.gen_cpcl_data(),
+                    writeType: 'writeNoResponse',
+                    success: () => {
+                        console.log('打印指令发送成功');
                     },
-                    fail: err => {
-                        console.log('openBluetoothAdapter fail', err)
-                        uni.showModal({
-                            title: '提示',
-                            content: `初始化蓝牙失败，请打开本机蓝牙\nErrMsg: ${err.errMsg}\nCode: ${err.code}`
-                        })
+                    fail: (err) => {
+                        console.error('发送失败:', err);
                     }
-                })
+                });
             },
-            // 获取蓝牙适配器状态
-            getBluetoothAdapterState() {
-                uni.getBluetoothAdapterState({
-                    success: res => {
-                        console.log('getBluetoothAdapterState succ', res)
-                    },
-                    fail: err => {
-                        console.log('getBluetoothAdapterState fail', err)
-                    }
-                })
-            },
-            // 搜索附近蓝牙设备
-            startBluetoothDevicesDiscovery() {
-                let discovering = true 
+            
+            async printBLE(text) {
+                // let cmd = [
+                //     '! 0 203 203 800 1',
+                //     'PAGE-WIDTH 560',
+                //     'B QR 24 24 M 2 U 16',
+                //     'M0A,1.01.14.01.0125.test',
+                //     'ENDQR',
+                //     'T 7 0 40 520 1.01.14.01.0125',
+                //     'T 24 0 40 560 六角法兰面螺栓-大JB',
+                //     'T 24 0 40 600 GB/T5789 M6*12',
+                //     'FORM',
+                //     'PRINT',
+                //     ''
+                // ].join('\r\n')
                 
-                this.openBluetoothAdapter()
+                let cmd = [
+                    '! 0 203 203 800 1',
+                    'PAGE-WIDTH 560',
+                    'B QR 24 24 M 2 U 16',
+                    'M0A,1.01.14.01.0125.test',
+                    'ENDQR',
+                    'ML 40',
+                    'T 7 0 24 520',
+                    '1.01.14.01.0125',
+                    '六角法兰面螺栓-大JB',
+                    'GB/T5789 M6*12 GB/T5789 M6*12 GB/T5789 M6*12 GB/T5789 M6*12 GB/T5789 M6*12',
+                    'ENDML',
+                    'FORM',
+                    'PRINT',
+                    ''
+                ].join('\r\n')
                 
-                uni.startBluetoothDevicesDiscovery({
+                printBLE(encodeGBK(cmd))
+                // let i = 0
+                // while (i < cmd.length) {
+                //     let array_buffer = cmd.slice(i, i + 20)
+                //     await this.writeBLECharacteristicValue(array_buffer)
+                //     await sleep(200)
+                //     i += 20
+                // }
+            },
+            async writeBLECharacteristicValue(array_buffer) {
+                uni.writeBLECharacteristicValue({
+                    deviceId: this.deviceId,
+                    serviceId: this.serviceId,
+                    characteristicId: this.characteristicId,
+                    value: array_buffer,
                     success: res => {
-                        console.log('startBluetoothDevicesDiscovery succ', res)
-                        this.onBluetoothDeviceFound()
+                        console.log('writeBLE succ:', array_buffer);
+                        Promise.resolve(res)
                     },
                     fail: err => {
-                        console.log('startBluetoothDevicesDiscovery fail', err)
+                        console.error('writeBLE fail:', err);
+                        Promise.reject(err)
                     }
-                })
+                });
             },
-            stopBluetoothDevicesDiscovery() {
-                uni.stopBluetoothDevicesDiscovery({
-                    success: res => {
-                        console.log('stopBluetoothDevicesDiscovery succ', res)
-                    },
-                    fail: err => {
-                        console.log('stopBluetoothDevicesDiscovery fail', err)
-                    }
-                })
-            },
-            onBluetoothDeviceFound() {
-                uni.onBluetoothDeviceFound(devices => {
-                    console.log('onBluetoothDeviceFound', devices)
-                    this.getBluetoothDevices()
-                })
-            },
-            getBluetoothDevices() {
-                uni.getBluetoothDevices({
-                    success: res => {
-                        console.log('getBluetoothDevices succ', res)
-                        // this.stopBluetoothDevicesDiscovery()
-                        this.dogBluePaisCheck(res.devices, true)
-                    },
-                    fail: err => {
-                        console.log('getBluetoothDevices fail', err)
-                    }
-                })
-            },
-            dogBluePaisCheck(devices, need_location) {
-                this.isblueok = false
-                let pblueid = this.blueid
-                for (let device of devices) {
-                    var advertisData = arrayBufferToHexString(device.advertisData)
-                    var RSSI = device.RSSI
-                    var macarr = pblueid.toUpperCase().split('')
-                    var mac_split = ''
-                    
-                    for(var i = 0; i < macarr.length; i++) {
-                        if (i != 0 && i % 2 == 0){
-                            mac_split = mac_split + ':' + macarr[i]
-                        } else {
-                            mac_split = mac_split + macarr[i]
-                        }
-                    }
-                    
-                }
-            }
+           
         }
     }
 </script>

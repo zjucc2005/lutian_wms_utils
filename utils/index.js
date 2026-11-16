@@ -252,6 +252,24 @@ const download_and_install = (url) => {
     })
 }
 
+// const str2bytes = (str) => {
+//     const bytes = []
+//     for (let i = 0; i < str.length; i++) {
+//         const code = str.charCodeAt(i)
+//         if (code < 0x80) {
+//             bytes.push(code)
+//         } else if (code < 0x800) {
+//             bytes.push(0xc0 | (code >> 6))
+//             bytes.push(0x80 | (code & 0x3f))
+//         } else {
+//             bytes.push(0xe0 | (code >> 12))
+//             bytes.push(0x80 | ((code >> 6) & 0x3f))
+//             bytes.push(0x80 | (code & 0x3f))
+//         }
+//     }
+//     return new Uint8Array(bytes)
+// }
+
 export {
     breadcrumb_stockname,
     sleep,
@@ -269,4 +287,5 @@ export {
     string_to_arraybuffer,
     get_latest_version,
     formatDate
+    // str2bytes
 }

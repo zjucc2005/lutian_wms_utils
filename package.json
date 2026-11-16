@@ -1,7 +1,7 @@
 {
   "name": "lutian_wms_utils",
-  "version": "2.1.4",
-  "versionCode": 214,
+  "version": "2.1.5",
+  "versionCode": 215,
   "versionNote": "更新内容\n详见《我-历次更新说明》；",
   "installPack": {
     "h5": "",
@@ -13,7 +13,9 @@
   "author": "zjucc2005 <zjucc2005@163.com>",
   "license": "MIT",
   "dependencies": {
+    "buffer": "^6.0.3",
     "html2canvas": "^1.4.1",
+    "iconv-lite": "^0.7.3",
     "image-tools": "^1.4.0",
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",

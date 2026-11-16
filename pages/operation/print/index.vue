@@ -1,6 +1,6 @@
 <template>
     <view>
-        <uni-list>
+        <uni-list v-if="$store.state.device_type == 'h5'">
             <!--
             <uni-list-item title="标签DEMO"
                 :show-extra-icon="true"
@@ -29,6 +29,11 @@
                 :extra-icon="{ color: '#007aff', size: '24', type: 'list' }" show-extra-icon
                 @click="link_to('/pages/operation/print/prd_issue_mtrl')" clickable show-arrow />
         </uni-list>
+        <uni-list v-if="$store.state.device_type == 'app-plus'">
+            <uni-list-item title="打印物料标签（蓝牙）"
+                :extra-icon="{ color: '#007aff', size: '24', type: 'map' }" show-extra-icon
+                @click="link_to('/pages/operation/print/material_label_by_ble')" clickable show-arrow />
+        </uni-list>
     </view>
 </template>
 
@@ -37,7 +42,6 @@
     export default {
         data() {
             return {
-                
             }
         },
         methods: {

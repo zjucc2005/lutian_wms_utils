@@ -95,8 +95,8 @@
                 },
                 op_infos: [
                     { material_id: 3510075, material_no: '2.01.06.99.0067', material_name: '塑料胶框', material_spec: '400*300*150', op_type: '', qty: 0 },
-                    { material_id: 3627808, material_no: '1.03.10.14.0207', material_name: '川字托盘', material_spec: '1200*1200*150mm', op_type: '', qty: 0 },
-                    // { material_id: 1900320, material_no: '1.10.01.09.0063', material_name: '塑料框', material_spec: '外形尺寸585*495*483mm（内空尺寸546*456*470mm）', op_type: '', qty: 0 }
+                    // { material_id: 3627808, material_no: '1.03.10.14.0207', material_name: '川字托盘', material_spec: '1200*1200*150mm', op_type: '', qty: 0 },
+                    { material_id: 1900320, material_no: '1.10.01.09.0063', material_name: '塑料框', material_spec: '外形585*495*483\n内空546*456*470', op_type: '', qty: 0 }
                 ],
                 op_type_opts: [ { value: 'in', text: '入库' }, { value: 'out', text: '出库' } ],
                 new_inv_logs: [],
@@ -266,7 +266,7 @@
             display: flex;
             flex: 1;
             align-items: center;
-            height: 52px;
+            height: 60px;
         }
         .name {
             display: flex;
@@ -274,6 +274,9 @@
             justify-content: center;
             color: #333;
             font-size: 15px;
+            >view {
+                white-space: pre-line;
+            }
         }
         .op_type::v-deep {
             padding: 0 5px;

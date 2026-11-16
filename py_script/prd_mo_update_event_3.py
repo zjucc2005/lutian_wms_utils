@@ -102,8 +102,8 @@ def is_prd_line_3(mo_entry_id):
     """.format(mo_entry_id=mo_entry_id)
     name = DBUtils.ExecuteScalar(this.Context, sql, '')
     return name.startswith('3-')
- 
-    
+
+
 # 统一更新PPBOM的仓库为 3-材料库
 def update_ppbomentry_stock_3(mo_entry_id):
     sql = """

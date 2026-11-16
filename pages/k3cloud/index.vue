@@ -33,7 +33,7 @@
                         action: () => { link_to('/pages/k3cloud/sal/index') }
                     },
                     {
-                        name: '计划管理', permission: ['nrj_pln'], icon_path: '/static/icon/nav_list_clock.png',
+                        name: '计划管理', permission: ['nrj_pln', 'nrj_admin'], icon_path: '/static/icon/nav_list_clock.png',
                         action: () => { link_to('/pages/k3cloud/pln/index') }
                     },
                     {

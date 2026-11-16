@@ -1,5 +1,5 @@
 <template>
-    <uni-list>
+    <uni-list v-if="$store.state.role == 'nrj_pln'">
         <uni-list-item title="计划订单查询"
             :extra-icon="{ color: '#007bff', size: '24', type: 'calendar' }" show-extra-icon
             @click="link_to('/pages/k3cloud/pln/plan_order/search')" clickable show-arrow/>
@@ -34,6 +34,11 @@
             :extra-icon="{ type: 'star-filled', size: '24', color: '#007bff' }" show-extra-icon
             @click="link_to('/pages/operation/statistics/stk_inv_summary')" clickable show-arrow />
     </uni-list>
+    <uni-list v-if="$store.state.role == 'nrj_admin'">
+        <uni-list-item title="物料批改" v-if="can_edit"
+            :extra-icon="{ color: '#dd524d', size: '24', type: 'compose' }" show-extra-icon
+            @click="link_to('/pages/k3cloud/pln/material_batch_update')" clickable show-arrow/>
+    </uni-list>
 </template>
 
 <script>
@@ -43,7 +48,8 @@
         data() {
             return {
                 // can_edit: false,
-                can_edit: store.state.cur_staff.FName == '沈佳妮'
+                
+                can_edit: ['沈佳妮', '郑洪'].includes(store.state.cur_staff.FName) 
             }
         },
         methods: {

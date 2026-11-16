@@ -65,7 +65,8 @@ const store = createStore({
         android_intent_string_label: 'barcode_string',              // android广播字符串数据标签
         android_intent_byte_label: 'barcode',                       // android广播字节数据标签
         bluetooth_devices: [], // 蓝牙设备列表
-        bluetooth_printer: {}, // 已连接的蓝牙打印机
+        bluetooth_device: {}, // 已连接的蓝牙设备
+        ble_device_info: {}, // 已连接的蓝牙设备服务Id
     },
     mutations: {
         api_conn(state, conn_info, duration) {
@@ -207,8 +208,11 @@ const store = createStore({
                 if (!state.bluetooth_devices.some(x => x.deviceId == device.deviceId)) state.bluetooth_devices.push(device)
             }
         },
-        set_bluetooth_printer(state, device) {
-            state.bluetooth_printer = device
+        set_bluetooth_device(state, device) {
+            state.bluetooth_device = device
+        },
+        set_ble_device_info(state, info) {
+            state.ble_device_info = info
         }
     },
     getters: {

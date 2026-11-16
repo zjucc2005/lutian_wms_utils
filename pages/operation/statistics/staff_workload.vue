@@ -19,14 +19,14 @@
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'name')" width="100">员工账号</uni-th>
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'in')">入库</uni-th>
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'out')">出库</uni-th>
-                        <uni-th align="center" sortable @sort-change="sort_change($event, 'in+out')">入库+出库</uni-th>
+                        <uni-th align="center" sortable @sort-change="sort_change($event, 'mv')">移库</uni-th>
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'other')">其他</uni-th>
                     </uni-tr>
                     <uni-tr v-for="(obj, index) in table_data" :key="index">
                         <uni-td align="center">{{ obj.name }}</uni-td>
                         <uni-td align="center">{{ obj.in }}</uni-td>
                         <uni-td align="center">{{ obj.out }}</uni-td>
-                        <uni-td align="center">{{ obj.in + obj.out }}</uni-td>
+                        <uni-td align="center">{{ obj.mv }}</uni-td>
                         <uni-td align="center">{{ obj.other }}</uni-td>
                     </uni-tr>
                 </uni-table>
@@ -70,17 +70,18 @@
                 let order = 0
                 if (e.order == 'ascending') order = 1
                 if (e.order == 'descending') order = -1
-                if (order == 0) {
-                    this.table_data.sort((x, y) => x.in + x.out > y.in + y.out ? -1 : 1)
-                    return
-                }
-                this.table_data.sort((x, y) => {
-                    if (field == 'in+out') {
-                        return x.in + x.out > y.in + y.out ? order : -order
-                    } else {
-                        return x[field] > y[field] ? order : -order
-                    }
-                })
+                // if (order == 0) {
+                //     this.table_data.sort((x, y) => x.in + x.out > y.in + y.out ? -1 : 1)
+                //     return
+                // }
+                this.table_data.sort((x, y) => x[field] > y[field] ? order : -order)
+                // this.table_data.sort((x, y) => {
+                //     if (field == 'in+out') {
+                //         return x.in + x.out > y.in + y.out ? order : -order
+                //     } else {
+                //         return x[field] > y[field] ? order : -order
+                //     }
+                // })
             },
             reset_search_form() {
                 this.search_form = {}
@@ -104,11 +105,12 @@
                         res = await InvLog.query(options, { fields: ['FOpStaffNo', 'FOpType'], page, per_page, return: 'array' })
                         for (let d of res.data) {
                             staff_nos.add(d[0])
-                            staff_info[d[0]] ||= { in: 0, out: 0, other: 0 }
+                            staff_info[d[0]] ||= { in: 0, out: 0, mv: 0, other: 0 }
                             if (d[1] === 'in') { staff_info[d[0]]['in']++ } 
                             else if (d[1] === 'in_cl') { staff_info[d[0]]['in']-- }
                             else if (d[1] === 'out') { staff_info[d[0]]['out']++ }
                             else if (d[1] === 'out_cl') { staff_info[d[0]]['out']-- }
+                            else if (d[1] === 'mv_in') { staff_info[d[0]]['mv']++ }
                             else { staff_info[d[0]]['other']++ }
                         }
                         page++
@@ -124,7 +126,7 @@
                     for (let k in staff_info) {
                         this.table_data.push(staff_info[k])
                     }
-                    this.table_data.sort((x, y) => x.in + x.out > y.in + y.out ? -1 : 1)
+                    this.table_data.sort((x, y) => x.out > y.out ? -1 : 1)
                 } catch (err) {
                     this.$logger.info('err', err)
                 }

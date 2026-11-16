@@ -123,10 +123,10 @@
                     //     name: '库位报警', permission: ['wh_staff'], icon_path: '/static/icon/nav_stock_warn.png',
                     //     action: () => { link_to('/pages/operation/manage/locs') }
                     // },
-                    // {
-                    //     name: '容器库存管理', permission: ['nrj_admin'], icon_path: '/static/icon/nav_box_open.png',
-                    //     action: () => { link_to('/pages/operation/container/index') }
-                    // },
+                    {
+                        name: '容器库存管理', permission: ['nrj_admin'], icon_path: '/static/icon/nav_box_open.png',
+                        action: () => { link_to('/pages/operation/container/index') }
+                    },
                     {
                         name: '物料查询', permission: ['all'], icon_path: '/static/icon/nav_layer.png',
                         action: () => { link_to('/pages/operation/material/index') }
@@ -155,12 +155,10 @@
                     //     name: '生产订单', permission: ['nrj_admin'], icon_path: '/static/icon/nav_list_move.png',
                     //     action: () => { link_to('/pages/operation/manufacture_order/index') }
                     // },
-                    // #ifdef H5
                     {
                         name: '打印', permission: ['nrj_admin'], icon_path: '/static/icon/nav_printer.png',
                         action: () => { link_to('/pages/operation/print/index') }
                     },
-                    // #endif
                     {
                         name: '记录', permission: ['nrj_admin'], icon_path: '/static/icon/nav_bill_edit.png',
                         action: () => { link_to('/pages/operation/record/index') }

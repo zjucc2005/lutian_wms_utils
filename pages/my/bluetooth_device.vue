@@ -16,13 +16,20 @@
 <script>
     import store from '@/store'
     // #ifdef APP-PLUS
-    import { connectBluetoothPrinter } from '@/utils/bluetooth'
+    import { getBluetoothDevices, connectBluetoothDevice, stopBluetoothDevicesDiscovery } from '@/utils/bluetooth'
     // #endif
     export default {
         data() {
             return {
                 bluetooth_devices: []
             }
+        },
+        onLoad() {
+            getBluetoothDevices()
+        },
+        onUnload() {
+            // 停止搜寻蓝牙设备
+            stopBluetoothDevicesDiscovery()
         },
         mounted() {
         },
@@ -32,8 +39,14 @@
                 this.$logger.info('>>> this.$store', store.state.bluetooth_devices)
             },
             async connect(device) {
-                await connectBluetoothPrinter(device)
-                uni.navigateBack()
+                try {
+                    uni.showLoading({ title: '正在连接', mask: true })
+                    await connectBluetoothDevice(device)
+                    uni.hideLoading()
+                    uni.navigateBack()
+                } catch (err) {
+                    console.log('connect err', err)
+                }
             }
         }
     }

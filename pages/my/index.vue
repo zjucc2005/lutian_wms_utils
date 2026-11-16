@@ -20,10 +20,12 @@
         <uni-list-item title="设置"
             :extra-icon="{ type: 'gear', size: '24', color: '#007bff' }" show-extra-icon
             @click="link_to('/pages/my/settings')" clickable show-arrow />
-        <!-- <uni-list-item title="蓝牙打印机"
-            :note="$store.state.bluetooth_printer.deviceId ? $store.state.bluetooth_printer.name : ''"
+        <!--
+        <uni-list-item title="蓝牙打印机"
+            :note="$store.state.bluetooth_device.deviceId ? $store.state.bluetooth_device.name : ''"
             :extra-icon="{ type: 'link', size: '24', color: '#007bff' }" show-extra-icon
-            @click="set_bluetooth_printer" clickable show-arrow /> -->
+            @click="set_bluetooth_device" clickable show-arrow />
+        -->
         <uni-list-item title="检查更新" rightText="如无法在线更新，请联系开发者"
             :extra-icon="{ type: 'loop', size: '24', color: '#007bff' }" show-extra-icon
             @click="check_update" clickable show-arrow>
@@ -72,9 +74,6 @@
     // #ifdef H5
     import { pdf_template_tydzd } from '@/gen_pdf'
     // #endif
-    // #ifdef APP-PLUS
-    import { getBluetoothDevices } from '@/utils/bluetooth'
-    // #endif
     export default {
         data() {
             return {
@@ -119,12 +118,13 @@
                 get_latest_version(true)
                 // endif
             },
-            async set_bluetooth_printer() {
+            async set_bluetooth_device() {
                 // #ifdef H5
                     uni.showToast({ icon: 'none', title: 'PC端不支持蓝牙打印' })
+                    return
                 // #endif
-                await getBluetoothDevices()
-                link_to('/pages/my/bluetooth_printer')
+                // await getBluetoothDevices()
+                link_to('/pages/my/bluetooth_device')
             },
             about() {
                 const base_info = uni.getAppBaseInfo()
