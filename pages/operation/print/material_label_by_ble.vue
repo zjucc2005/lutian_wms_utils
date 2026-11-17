@@ -131,10 +131,6 @@
             async print_label() {
                 try { 
                     if (!this.material.id) return
-                    if (!store.state.bluetooth_device.deviceId) {
-                        uni.showToast({ icon: 'error', title: '打印机未连接' })
-                        return
-                    }
                     let spec = []
                     for (let i = 0; i < this.material.spec.length; i += 20) {
                         spec.push(this.material.spec.slice(i, i + 20))

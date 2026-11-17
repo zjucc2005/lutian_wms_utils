@@ -163,6 +163,7 @@
         { "path": "pages/k3cloud/pln/inv_analysis_plus", "style": { "navigationBarTitleText": "物料需求梳理" } },
         { "path": "pages/k3cloud/pln/material_batch_update", "style": { "navigationBarTitleText": "物料批改" } },
         { "path": "pages/k3cloud/pln/material_batch_update_lite", "style": { "navigationBarTitleText": "物料批改（安全库存）" } },
+        { "path": "pages/k3cloud/pln/material_batch_update_zh", "style": { "navigationBarTitleText": "物料批改（郑洪专用）" } },
         { "path": "pages/k3cloud/pln/plan_analysis", "style": { "navigationBarTitleText": "跑单脚本" } },
         { "path": "pages/k3cloud/pln/plan_order/search", "style": { "navigationBarTitleText": "计划订单查询" } },
         { "path": "pages/k3cloud/pln/po_batch_update", "style": { "navigationBarTitleText": "采购订单批改" } },

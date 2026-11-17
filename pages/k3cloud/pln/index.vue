@@ -35,9 +35,9 @@
             @click="link_to('/pages/operation/statistics/stk_inv_summary')" clickable show-arrow />
     </uni-list>
     <uni-list v-if="$store.state.role == 'nrj_admin'">
-        <uni-list-item title="物料批改" v-if="can_edit"
+        <uni-list-item title="物料批改（郑洪专用）" v-if="can_edit"
             :extra-icon="{ color: '#dd524d', size: '24', type: 'compose' }" show-extra-icon
-            @click="link_to('/pages/k3cloud/pln/material_batch_update')" clickable show-arrow/>
+            @click="link_to('/pages/k3cloud/pln/material_batch_update_zh')" clickable show-arrow/>
     </uni-list>
 </template>
 

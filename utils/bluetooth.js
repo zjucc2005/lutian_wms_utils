@@ -1,5 +1,5 @@
 /**
- * 封装蓝牙设备连接和管理
+ * 封装蓝牙设备连接和打印
  */
 import store from '@/store'
 import { sleep } from '@/utils'
@@ -132,15 +132,6 @@ const getBluetoothDevices = async () => {
         console.log('>>> 搜寻到新的蓝牙设备', devices)
         store.commit('add_bluetooth_devices', devices.devices)
     })
-    // openBluetoothAdapter()
-    // .then(res => startBluetoothDevicesDiscovery())
-    // .then(res => {
-    //     store.commit('init_bluetooth_devices')
-    //     uni.onBluetoothDeviceFound((devices) => {
-    //         console.log('>>> 搜寻到新的蓝牙设备', devices)
-    //         store.commit('add_bluetooth_devices', devices.devices)
-    //     })
-    // })
 }
 
 // 连接蓝牙设备
@@ -197,6 +188,9 @@ const getBLEDeviceCharacteristics = async (deviceId, serviceId) => {
 }
 
 const printBLE = async (bytes) => {
+    // 每次打印前判断设备连接状态
+    let valid = await checkConnection()
+    if (!valid) return
     // 如果传字符串，则转成字节
     if (typeof bytes === 'string') {
         bytes = encodeGBK(bytes)
@@ -204,14 +198,38 @@ const printBLE = async (bytes) => {
     // 获取BLE设备服务和特征值
     await getBLEDeviceServices()
     await sleep(200)
-    // 分包发送，MTU = 20
     let i = 0
     while (i < bytes.length) {
-        let array_buffer = bytes.slice(i, i + 20)
+        let array_buffer = bytes.slice(i, i + 20) // 分包发送，MTU = 20
         await writeBLECharacteristicValue(array_buffer)
-        await sleep(100)
+        await sleep(100) // 防止高并发写入失败，间隔100ms
         i += 20
     }
+}
+
+// 判断蓝牙设备是否连接
+const checkConnection = async () => {
+    let deviceId = store.state.bluetooth_device.deviceId
+    if (!deviceId) {
+        uni.showModal({ title: '提示', content: '打印机未连接' })
+        return Promise.resolve(false)
+    }
+    uni.getConnectedBluetoothDevices({
+        success: res => {
+            let isConnected = res.devices.some(d => d.deviceId === deviceId)
+            if (!isConnected) {
+                store.commit('set_bluetooth_device', {})
+                store.commit('set_ble_device_info', {})
+                uni.showModal({ title: '提示', content: '打印机已断开，请重新连接' })
+                return Promise.resolve(false)
+            }
+            return Promise.resolve(true)
+        },
+        fail: err => {
+            uni.showModal({ title: '提示', content: '打印机连接状态查询失败' })
+            return Promise.resolve(false)
+        }
+    })
 }
 
 const writeBLECharacteristicValue = async (array_buffer) => {
