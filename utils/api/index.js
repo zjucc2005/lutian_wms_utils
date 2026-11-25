@@ -111,6 +111,7 @@ const get_bd_stocks = async () => {
     const data = {
         FormId: 'BD_STOCK',
         FieldKeys: "FStockId,FName,FNumber,FGroup,FGroup.FName,FUseOrgId,FUseOrgId.FNumber,FUseOrgId.FName,FDocumentStatus,FForbidStatus",
+        FilterString: 'FForbidStatus = \'A\''
     }
     return K3CloudApi.bill_query(data)
 }

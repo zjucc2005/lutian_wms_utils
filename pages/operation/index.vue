@@ -160,7 +160,7 @@
                         action: () => { link_to('/pages/operation/print/index') }
                     },
                     {
-                        name: '记录', permission: ['nrj_admin'], icon_path: '/static/icon/nav_bill_edit.png',
+                        name: '记录', permission: ['all'], icon_path: '/static/icon/nav_bill_edit.png',
                         action: () => { link_to('/pages/operation/record/index') }
                     },
                     // {
