@@ -156,7 +156,7 @@
                     printBLE(cmd)
                     this.reset()
                 } catch (err) {
-                    //
+                    // console.log('>>> err', err)
                 } finally {
                     await sleep(3000)
                     uni.hideLoading()
