@@ -43,8 +43,8 @@ class InvPlan {
         in:  '入库', // +
         out: '出库', // -
         mv:  '移库', // 0
-        add: '增加', // +
-        sub: '减少'  // -
+        add: '调增', // +
+        sub: '调减'  // -
     }
     
     /**
@@ -170,6 +170,28 @@ class InvPlan {
     
     static async find(id) {
         return this.query({ FID: id }, { limit: 1 })
+    }
+    
+    static async count(options={}) {
+        const data = {
+            FormId: 'PAEZ_C_INV_PLAN',
+            FieldKeys: 'count(1)',
+            FilterString: K3CloudApi.query_filter(options),
+            Limit: 0
+        }
+        let res = await K3CloudApi.execute_bill_query(data)
+        return Number(res.data[0][0])
+    }
+    
+    static async sum_qty(options={}) {
+        const data = {
+            FormId: 'PAEZ_C_INV_PLAN',
+            FieldKeys: 'sum(FOpQTY)',
+            FilterString: K3CloudApi.query_filter(options),
+            Limit: 0
+        }
+        let res = await K3CloudApi.execute_bill_query(data)
+        return Number(res.data[0][0])
     }
     
     /**

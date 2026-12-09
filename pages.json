@@ -20,7 +20,8 @@
         { "path": "pages/operation/inbound/index",     "style": { "navigationBarTitleText": "入库" } },
         { "path": "pages/operation/inbound/direct",    "style": { "navigationBarTitleText": "直接入库" } },
         { "path": "pages/operation/inbound/packaging", "style": { "navigationBarTitleText": "包材入库" } },
-        { "path": "pages/operation/inbound/v1/easy",      "style": { "navigationBarTitleText": "入库扫码 - 简易" } },
+        { "path": "pages/operation/inbound/plan_new",  "style": { "navigationBarTitleText": "入库" } },
+        { "path": "pages/operation/inbound/v1/easy",   "style": { "navigationBarTitleText": "入库扫码 - 简易" } },
         // { "path": "pages/operation/outbound/v1/__index_20260806", "style": { "navigationBarTitleText": "按单出库" } },
         { "path": "pages/operation/outbound/index",       "style": { "navigationBarTitleText": "出库" } },
         { "path": "pages/operation/outbound/by_order",    "style": { "navigationBarTitleText": "拣选出库" } },
@@ -29,6 +30,7 @@
         { "path": "pages/operation/outbound/direct",      "style": { "navigationBarTitleText": "直接出库" } },
         { "path": "pages/operation/outbound/other",       "style": { "navigationBarTitleText": "其他出库" } },
         { "path": "pages/operation/outbound/packaging",   "style": { "navigationBarTitleText": "包材出库" } },
+        { "path": "pages/operation/outbound/plan_new",    "style": { "navigationBarTitleText": "出库" } },
         { "path": "pages/operation/move/v1/index",        "style": { "navigationBarTitleText": "库存调整" } },
         { "path": "pages/operation/move/v1/move_cart",    "style": { "navigationBarTitleText": "库存调整 - 计划" } },
         { "path": "pages/operation/move/unpack",          "style": { "navigationBarTitleText": "库内调拨" } },
@@ -87,6 +89,8 @@
         { "path": "pages/operation/inv/logs",              "style": { "navigationBarTitleText": "库存变更日志" } },
         { "path": "pages/operation/inv/check",             "style": { "navigationBarTitleText": "库存盘点" } },
         { "path": "pages/operation/inv/search",            "style": { "navigationBarTitleText": "库存查询" } },
+        // 库存变更日志
+        { "path": "pages/operation/inv_plan/audit",        "style": { "navigationBarTitleText": "库存变更审核" } },
         // 容器
         { "path": "pages/operation/container/index",       "style": { "navigationBarTitleText": "容器库存管理" } },
         { "path": "pages/operation/container/transfer",    "style": { "navigationBarTitleText": "容器库存管理 - 库存转移" } },

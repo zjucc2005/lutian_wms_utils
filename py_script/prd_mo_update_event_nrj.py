@@ -1,6 +1,6 @@
 # -*- encoding:utf-8 -*-
 # 该脚本放在BOS平台-生产订单-列表插件
-# Version: 2026-11-19
+# Version: 2026-12-07
 import clr
 
 clr.AddReference('System')
@@ -42,6 +42,8 @@ def BarItemClick(e):
         for row in this.ListView.SelectedRowsInfo:
             if row.MainOrgId == 100006: # 内燃机事业部
                 sync_nrj_stock(row.EntryPrimaryKeyValue)
+                sync_nrj_stock_dbdc(row.EntryPrimaryKeyValue)
+                sync_nrj_stock_zjdc(row.EntryPrimaryKeyValue)
     elif e.BarItemKey in ['tbBtnToStart']:
         for row in this.ListView.SelectedRowsInfo:
             if row.MainOrgId == 100006: # 内燃机事业部
@@ -65,6 +67,46 @@ def sync_nrj_stock(mo_entry_id):
     """.format(mo_entry_id=mo_entry_id)
     DBUtils.Execute(this.Context, sql)
 
+
+# 更新条件：
+# 1. 生产订单单据状态 = 未审核
+# 2. 物料使用组织 = 内燃机事业部
+# 3. 发料方式 = 调拨倒冲
+# 4. 用料清单的拨出组织OR拨出仓库 <> 物料基础资料
+# cost ~350ms
+def sync_nrj_stock_dbdc(mo_entry_id):
+    sql = """/*dialect*/ UPDATE pc
+    SET FSrcTransOrgId = 100006, FSrcTransStockId = ms.FSTOCKID
+    FROM T_PRD_PPBOMENTRY_C pc
+    JOIN T_PRD_PPBOMENTRY p ON p.FENTRYID = pc.FENTRYID AND p.FMOENTRYID = {mo_entry_id}
+    JOIN T_PRD_MOENTRY moe ON moe.FENTRYID = p.FMOENTRYID
+    JOIN T_PRD_MO mo on mo.FID = moe.FID AND mo.FDOCUMENTSTATUS <> 'C'
+    JOIN T_BD_MATERIAL m ON m.FMATERIALID = p.FMATERIALID AND m.FUSEORGID = 100006
+    JOIN T_BD_MATERIALSTOCK ms ON ms.FMATERIALID = p.FMATERIALID
+    WHERE pc.FISSUETYPE = '4' AND (pc.FSrcTransOrgId <> 100006 OR pc.FSrcTransStockId <> ms.FSTOCKID);
+    """.format(mo_entry_id=mo_entry_id)
+    DBUtils.Execute(this.Context, sql)
+
+
+# 更新条件：
+# 1. 生产订单单据状态 = 未审核
+# 2. 物料使用组织 = 内燃机事业部
+# 3. 发料方式 = 直接倒冲，调拨倒冲
+# 4. 用料清单的倒冲时机为空
+# cost ~350ms
+def sync_nrj_stock_zjdc(mo_entry_id):
+    sql = """/*dialect*/ UPDATE pc
+    SET FBACKFLUSHTYPE = 3
+    FROM T_PRD_PPBOMENTRY_C pc
+    JOIN T_PRD_PPBOMENTRY p ON p.FENTRYID = pc.FENTRYID AND p.FMOENTRYID = {mo_entry_id}
+    JOIN T_PRD_MOENTRY moe ON moe.FENTRYID = p.FMOENTRYID
+    JOIN T_PRD_MO mo on mo.FID = moe.FID AND mo.FDOCUMENTSTATUS <> 'C'
+    JOIN T_BD_MATERIAL m ON m.FMATERIALID = p.FMATERIALID AND m.FUSEORGID = 100006
+    JOIN T_BD_MATERIALSTOCK ms ON ms.FMATERIALID = p.FMATERIALID
+    WHERE pc.FISSUETYPE IN ('2', '4') AND (pc.FBACKFLUSHTYPE = '' OR pc.FBACKFLUSHTYPE IS NULL);
+    """.format(mo_entry_id=mo_entry_id)
+    DBUtils.Execute(this.Context, sql)
+    
 
 # 更新条件：
 # 1. if stock_name = 内燃机虚拟在线库, update stock_name = 产线.在线库
@@ -93,7 +135,7 @@ def update_virtual_stock(mo_entry_id, new_stock_id, stock_name):
     SET pc.FSTOCKID = {new_stock_id}, pc.FISSUETYPE = '1'
     FROM T_PRD_PPBOMENTRY_C pc
     JOIN T_PRD_PPBOMENTRY p ON p.FENTRYID = pc.FENTRYID AND p.FMOENTRYID = {mo_entry_id}
-    JOIN T_BD_STOCK_L sl ON sl.FSTOCKID = pc.FSTOCKID AND sl.FNAME = {stock_name};
+    JOIN T_BD_STOCK_L sl ON sl.FSTOCKID = pc.FSTOCKID AND sl.FNAME = '{stock_name}';
     """.format(mo_entry_id=mo_entry_id, new_stock_id=new_stock_id, stock_name=stock_name)
     DBUtils.Execute(this.Context, sql)
 

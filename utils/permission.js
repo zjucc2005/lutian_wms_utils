@@ -11,6 +11,7 @@ const get_system_role = (operator_group=[]) => {
         '112': 'nrj_admin', // 内燃机库存组，原料组
         '106': 'nrj_qm',    // 内燃机质检组
         '109': 'nrj_pln',   // 内燃机计划组
+        'NRJZX': 'nrj_zx',  // 内燃机在线库
     }
     for (let k of Object.keys(role_map)) {
         if (operator_group.includes(k)) return role_map[k]

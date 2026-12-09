@@ -264,7 +264,7 @@
                 })
             },
             handle_scan_code(text) {
-                if (text.startsWith('CKSQD') || text.startsWith('DBSQ') || text.startsWith('SCFLTZD')) {
+                if (text.startsWith('CKSQD') || text.startsWith('DBSQ') || text.startsWith('SCFLTZD') || text.startsWith('JSCLL')) {
                     this.search_form.bill_no = text
                     this.load_bill()
                 } else {

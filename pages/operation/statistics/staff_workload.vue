@@ -20,14 +20,16 @@
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'in')">入库</uni-th>
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'out')">出库</uni-th>
                         <uni-th align="center" sortable @sort-change="sort_change($event, 'mv')">移库</uni-th>
-                        <uni-th align="center" sortable @sort-change="sort_change($event, 'other')">其他</uni-th>
+                        <uni-th align="center" sortable @sort-change="sort_change($event, 'add')">调增</uni-th>
+                        <uni-th align="center" sortable @sort-change="sort_change($event, 'sub')">调减</uni-th>
                     </uni-tr>
                     <uni-tr v-for="(obj, index) in table_data" :key="index">
                         <uni-td align="center">{{ obj.name }}</uni-td>
                         <uni-td align="center">{{ obj.in }}</uni-td>
                         <uni-td align="center">{{ obj.out }}</uni-td>
                         <uni-td align="center">{{ obj.mv }}</uni-td>
-                        <uni-td align="center">{{ obj.other }}</uni-td>
+                        <uni-td align="center">{{ obj.add }}</uni-td>
+                        <uni-td align="center">{{ obj.sub }}</uni-td>
                     </uni-tr>
                 </uni-table>
             </uni-col>
@@ -105,12 +107,14 @@
                         res = await InvLog.query(options, { fields: ['FOpStaffNo', 'FOpType'], page, per_page, return: 'array' })
                         for (let d of res.data) {
                             staff_nos.add(d[0])
-                            staff_info[d[0]] ||= { in: 0, out: 0, mv: 0, other: 0 }
+                            staff_info[d[0]] ||= { in: 0, out: 0, mv: 0, add: 0, sub: 0, other: 0 }
                             if (d[1] === 'in') { staff_info[d[0]]['in']++ } 
                             else if (d[1] === 'in_cl') { staff_info[d[0]]['in']-- }
                             else if (d[1] === 'out') { staff_info[d[0]]['out']++ }
                             else if (d[1] === 'out_cl') { staff_info[d[0]]['out']-- }
                             else if (d[1] === 'mv_in') { staff_info[d[0]]['mv']++ }
+                            else if (d[1] === 'add') { staff_info[d[0]]['add']++ }
+                            else if (d[1] === 'sub') { staff_info[d[0]]['sub']++ }
                             else { staff_info[d[0]]['other']++ }
                         }
                         page++

@@ -35,8 +35,8 @@
                             { required: true, errorMessage: '请填写原密码'},
                             {
                                 validateFunction: (rule, value, data, callback) => {
-                                    if (this.empinfo.WMSPWD && value != this.empinfo.WMSPWD) return callback('原密码错误')
-                                    if (!this.empinfo.WMSPWD && value != this.empinfo.Number) return callback('原密码错误')
+                                    if (this.empinfo.WMSPWD.trim() && value != this.empinfo.WMSPWD.trim()) return callback('原密码错误')
+                                    if (!this.empinfo.WMSPWD.trim() && value != this.empinfo.Number) return callback('原密码错误')
                                 }
                             }
                         ]

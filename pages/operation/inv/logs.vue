@@ -68,8 +68,8 @@
                                 {{ truncate(inv_log['FMaterialId.FSpecification'], 26) }}
                             </uni-td>
                             <uni-td align="center">
-                                <view v-if="['in', 'add', 'out_cl'].includes(inv_log.FOpType)" class="text-error">{{ op_type_dict[inv_log.FOpType] }}</view>
-                                <view v-if="['out', 'sub', 'in_cl'].includes(inv_log.FOpType)" class="text-primary">{{ op_type_dict[inv_log.FOpType] }}</view>
+                                <view v-if="['in', 'add', 'out_cl'].includes(inv_log.FOpType)" class="text-primary">{{ op_type_dict[inv_log.FOpType] }}</view>
+                                <view v-if="['out', 'sub', 'in_cl'].includes(inv_log.FOpType)" class="text-error">{{ op_type_dict[inv_log.FOpType] }}</view>
                                 <view v-if="['mv_in', 'mv_out'].includes(inv_log.FOpType)">{{ op_type_dict[inv_log.FOpType] }}</view>
                             </uni-td>
                             <uni-td align="center">{{ inv_log['FOpQTY'] }}</uni-td>

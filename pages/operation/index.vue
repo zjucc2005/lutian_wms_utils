@@ -79,6 +79,16 @@
                         name: '入库', permission: ['nrj_admin'], icon_path: '/static/icon/nav_scan_in.png',
                         action: () => { link_to('/pages/operation/inbound/index') }
                     },
+                    {
+                        name: '入库', permission: ['nrj_zx'], icon_path: '/static/icon/nav_scan_in.png',
+                        action: () => {
+                            if (store.state.cur_stock.FName == '3-机架焊接半成品库') {
+                                link_to('/pages/operation/inbound/plan_new')
+                            } else {
+                                uni.showToast({ icon: 'error', title: '非法仓库' })
+                            }
+                        }
+                    },
                     // {
                     //     name: '入库扫码(tmp)', permission: ['nrj_admin'], icon_path: '/static/icon/nav_scan_in_warn.png',
                     //     action: () => { link_to('/pages/operation/inbound/v1/easy') }
@@ -95,6 +105,16 @@
                         name: '出库', permission: ['nrj_admin'], icon_path: '/static/icon/nav_scan_out.png',
                         action: () => { link_to('/pages/operation/outbound/index') }
                     },
+                    {
+                        name: '出库', permission: ['nrj_zx'], icon_path: '/static/icon/nav_scan_out_danger.png',
+                        action: () => {
+                            if (store.state.cur_stock.FName == '3-机架焊接半成品库') {
+                                link_to('/pages/operation/outbound/plan_new')
+                            } else {
+                                uni.showToast({ icon: 'error', title: '非法仓库' })
+                            }
+                        }
+                    },
                     // {
                     //     name: '出库Depre', permission: ['nrj_admin'], icon_path: '/static/icon/nav_scan_out.png',
                     //     action: () => { link_to('/pages/operation/outbound/unpack') }
@@ -104,7 +124,15 @@
                         action: () => { link_to('/pages/operation/move/v2/index') }
                     },
                     {
-                        name: '库存查询', permission: ['wh_admin', 'wh_nx', 'nrj_admin',], icon_path: '/static/icon/nav_stock_search_violet.png',
+                        name: '库存调整', permission: ['nrj_zx'], icon_path: '/static/icon/nav_stock_move.png',
+                        action: () => { link_to('/pages/operation/move/v2/plan_new') }
+                    },
+                    {
+                        name: '库存变更审核', permission: ['nrj_zx'], icon_path: '/static/icon/nav_bill_check_violet.png',
+                        action: () => { link_to('/pages/operation/inv_plan/audit') }
+                    },
+                    {
+                        name: '库存查询', permission: ['wh_admin', 'wh_nx', 'nrj_admin', 'nrj_zx'], icon_path: '/static/icon/nav_stock_search_violet.png',
                         action: () => { link_to('/pages/operation/inv/index') }
                     },
                     // {
@@ -144,7 +172,7 @@
                         action: () => { link_to('/pages/operation/outbound/v2/search') }
                     },
                     {
-                        name: '操作日志', permission: ['wh_admin', 'nrj_admin'], icon_path: '/static/icon/nav_list_search.png',
+                        name: '操作日志', permission: ['wh_admin', 'nrj_admin', 'nrj_zx'], icon_path: '/static/icon/nav_list_search.png',
                         action: () => { link_to('/pages/operation/list/index') }
                     },
                     {

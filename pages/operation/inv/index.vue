@@ -271,7 +271,7 @@
                 })
             },
             inv_modify(material_no) {
-                if (store.state.role.includes('admin')) {
+                if (['wh_admin', 'nrj_admin', 'nrj_zx'].includes(store.state.role)) {
                     link_to(`/pages/operation/move/v2/plan_new?material_no=${material_no}`)
                 } else {
                     uni.showToast({ icon: 'error', title: '无权限' })
